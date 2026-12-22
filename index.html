@@ -402,14 +402,18 @@ bg.onclick=()=>{const o=m.classList.toggle('auf');bg.setAttribute('aria-expanded
 m.querySelectorAll('a').forEach(a=>a.onclick=()=>{m.classList.remove('auf');bg.setAttribute('aria-expanded',false)});
 
 /* Zeiten: 0=So */
+/* 25., 26.12., 1. und 2.1.: Zeiten auf Anfrage; 24. und 31.12. gewohnte Zeiten */
+var JRZ=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Zurich'}));
+function JRA(k){var x=new Date(JRZ.getFullYear(),JRZ.getMonth(),JRZ.getDate()+k);return ['12.25','12.26','1.1','1.2'].indexOf((x.getMonth()+1)+'.'+x.getDate())>=0}
+function JRD(d){return JRA((d-JRZ.getDay()+7)%7)}
 const Z={1:[6.75,18.5],2:[6.75,18.5],3:[6.75,18.5],4:[6.75,18.5],5:[6.75,18.5],6:[7,16],0:[8,12]};
 const TK=['So','Mo','Di','Mi','Do','Fr','Sa'],TL=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
 const u=h=>Math.floor(h)+':'+String(Math.round((h%1)*60)).padStart(2,'0');
 const now=new Date(),d0=now.getDay(),h=now.getHours()+now.getMinutes()/60;
-(function(){const z=Z[d0];let t,zu=false;if(h>=z[0]&&h<z[1])t='Jetzt offen bis '+u(z[1]);else if(h<z[0]){zu=true;t='Öffnet heute um '+u(z[0])}else{zu=true;const n=(d0+1)%7;t='Geschlossen · morgen ab '+u(Z[n][0])}
- document.getElementById('jetzt').innerHTML='<span class="lampe'+(zu?' zu':'')+'"></span>'+t+' <span style="color:var(--kakao2)">· sieben Tage offen</span>'})();
+(function(){const z=Z[d0];let t,zu=false;if(JRA(0)){zu=true;t='Heute Zeiten auf Anfrage'}else if(h>=z[0]&&h<z[1])t='Jetzt offen bis '+u(z[1]);else if(h<z[0]){zu=true;t='Öffnet heute um '+u(z[0])}else{zu=true;const n=(d0+1)%7;t=JRA(1)?'Geschlossen · morgen Zeiten auf Anfrage':'Geschlossen · morgen ab '+u(Z[n][0])}
+ document.getElementById('jetzt').innerHTML='<span class="lampe'+(zu?' zu':'')+'"></span>'+t+(JRA(0)||zu&&JRA(1)?'':' <span style="color:var(--kakao2)">· sieben Tage offen</span>')})();
 const zt=document.getElementById('zeiten');
-[1,2,3,4,5,6,0].forEach(d=>{const tr=document.createElement('tr');if(d===d0)tr.className='heute';tr.innerHTML='<td>'+TL[d]+(d===d0?' (heute)':'')+'</td><td>'+u(Z[d][0])+' – '+u(Z[d][1])+'</td>';zt.appendChild(tr)});
+[1,2,3,4,5,6,0].forEach(d=>{const tr=document.createElement('tr');if(d===d0)tr.className='heute';tr.innerHTML='<td>'+TL[d]+(d===d0?' (heute)':'')+'</td><td>'+(JRD(d)?'Zeiten auf Anfrage':u(Z[d][0])+' – '+u(Z[d][1]))+'</td>';zt.appendChild(tr)});
 
 /* Woche: Spezialität pro Tag */
 const S={1:['Montag','Butterzopf-Tag','Der Zopf vom Wochenende in klein: Zöpfli zu 250 g, noch warm um 7 Uhr.'],
@@ -421,8 +425,8 @@ const S={1:['Montag','Butterzopf-Tag','Der Zopf vom Wochenende in klein: Zöpfli
 0:['Sonntag','Sonntagszopf','Grosser Zopf zu 750 g, nur bis Mittag.']};
 const W=document.getElementById('wocheTage'),TI=document.getElementById('tagInfo');
 [1,2,3,4,5,6,0].forEach(d=>{const b=document.createElement('button');b.type='button';b.className='tag';b.dataset.d=d;b.setAttribute('aria-pressed',d===d0);
- b.innerHTML=(d===d0?'<span class="heute">heute</span>':'')+'<b>'+TK[d]+'</b><small>'+u(Z[d][0])+'–'+u(Z[d][1])+'</small><em>'+S[d][1]+'</em>';b.onclick=()=>tag(d);W.appendChild(b)});
-function tag(d){W.querySelectorAll('.tag').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));TI.innerHTML='<b>'+S[d][0]+': '+S[d][1]+'</b><span>'+S[d][2]+'</span><span style="color:var(--kakao2)">Offen '+u(Z[d][0])+' – '+u(Z[d][1])+' Uhr</span>'}
+ b.innerHTML=(d===d0?'<span class="heute">heute</span>':'')+'<b>'+TK[d]+'</b><small>'+(JRD(d)?'auf Anfrage':u(Z[d][0])+'–'+u(Z[d][1]))+'</small><em>'+S[d][1]+'</em>';b.onclick=()=>tag(d);W.appendChild(b)});
+function tag(d){W.querySelectorAll('.tag').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));TI.innerHTML='<b>'+S[d][0]+': '+S[d][1]+'</b><span>'+S[d][2]+'</span><span style="color:var(--kakao2)">'+(JRD(d)?'Zeiten auf Anfrage':'Offen '+u(Z[d][0])+' – '+u(Z[d][1])+' Uhr')+'</span>'}
 tag(d0);
 
 /* Torte in Stücken (Start) */
